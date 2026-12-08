@@ -4,9 +4,9 @@
 
 Kuikly 由宿主统一选择版本；组件构建基线、允许范围及消费验证边界见[功能与平台差异](docs/功能与平台差异.md#kuikly-版本与宿主选择)。
 
-> 统一版本候选 `2.0.1`：Maven 与 iOS Git Pod（`native-2.0.1`）待发布；私有 OHPM 沿用已发布的 `2.0.1`，不重发。Native receiver 与 `native-1.0.1` 源码相同，版本号统一不改变公开 API，也不表示各平台 API 完全相同；新渠道构建与公开消费另验。
+> 统一版本候选 `2.0.1`：Maven 与 iOS Git Pod（`native-2.0.1`）待发布；API 20 兼容 HAR／私有 OHPM 使用独立的 `2.0.2` 候选。Native receiver 与 `native-1.0.1` 源码相同，版本号统一不改变公开 API，也不表示各平台 API 完全相同；新渠道构建与公开消费另验。
 
-本轮只补齐 Maven/Git Pod 版本；Git Pod 不代表 CocoaPods Specs 发布。既有 [Maven 1.0.0](https://github.com/gycrosskit/permission/releases/tag/1.0.0) 与 [HAR 1.0.0](https://github.com/gycrosskit/permission/releases/tag/har-1.0.0) 保留原 Tag 和字节；OHPM Registry 是否可安装须独立核验。
+各渠道版本分别验收，Git Pod 通过固定标签接入。既有 [Maven 1.0.0](https://github.com/gycrosskit/permission/releases/tag/1.0.0) 与 [HAR 1.0.0](https://github.com/gycrosskit/permission/releases/tag/har-1.0.0) 保留原 Tag 和字节；OHPM Registry 是否可安装须独立核验。
 
 ## 当前功能与平台边界
 
@@ -26,7 +26,7 @@ core 内置相机、麦克风、前台定位，提供六种权限状态（含未
 | --- | --- | --- |
 | Android | KMP `permission-core`，`AndroidPermissionPlatform` | API 24+，`ComponentActivity` |
 | iOS | KMP `permission-core`，`IosPermissionPlatform` | iOS 14+（定位精度状态使用 iOS 14 API），无独立 Swift Package |
-| HarmonyOS | `permission-kuikly` + 原生 HAR，或 ArkTS 直接使用 HAR | 当前 HAR 的 target/compatible SDK 均为 API 22 |
+| HarmonyOS | `permission-kuikly` + 原生 HAR，或 ArkTS 直接使用 HAR | HAR 目标 API 22，最低兼容 API 20 |
 
 KMP 产物使用 Kotlin `2.2.21-1.0.0`、coroutines `1.10.2-1.0.0`；Kuikly 为 `2.29.1-2.0.21-ohos`。OHOS 宿主需要匹配的 Kotlin 工具链，完整仓库配置见接入指南。
 
@@ -69,10 +69,10 @@ ohosArm64Main.dependencies {
 }
 ```
 
-HarmonyOS 原生包独立安装，不由 Maven 依赖自动携带。既有 HAR `2.0.1` 与 Maven 候选 `2.0.1` 保持原有能力 key 与状态协议；下方命令须在 Registry 上架后执行，Release HAR 下载不代表 Registry 可安装。
+HarmonyOS 原生包独立安装，不由 Maven 依赖自动携带。HAR 候选 `2.0.2` 与 Maven 候选 `2.0.1` 保持原有能力 key 与状态协议；下方命令须在 Registry 上架后执行，Release HAR 下载不代表 Registry 可安装。
 
 ```sh
-ohpm install @gycrosskit/permission-native@2.0.1
+ohpm install @gycrosskit/permission-native@2.0.2
 ```
 
 ## 最小使用
