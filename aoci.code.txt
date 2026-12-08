@@ -7,7 +7,7 @@ AGENTS.md[SQ7L]: F:约束权限状态、Main owner清理和取消屏障，并定
 CHANGELOG.md[SV4T]: F:按版本记录权限扩展key、状态和ABI迁移与渠道候选边界 | R:- | A:- | S:Maven2.0增加枚举与handler ABI迁移，宿主须重建Shared framework
 GycPermissionKuikly.podspec[FV6T]: F:定义iOS权限receiver Pod源码、不可变native Tag和Renderer允许范围 | R:code:iosApp/Sources/GycPermissionKuikly/GycPermissionModule.swift | A:GycPermissionKuikly/Kuikly | S:最低iOS14；Renderer范围不保证所有未来2.x ABI
 LICENSE[SS2M]: F:规定Apache2许可、分发条件与免责条款 | R:- | A:- | S:-
-README.md[SI7S]: F:提供权限能力、三端安装和最小使用并链接AOCI与状态合同 | R:code:permission-core/src/commonMain/kotlin/io/github/gycrosskit/permission/PermissionPlatform.kt,code:docs/功能与平台差异.md | A:- | S:能力key由宿主注册，申请时机和说明UI归宿主；各渠道候选或已发布状态分别核对
+README.md[SI7S]: F:介绍权限能力、三端产品和宿主最小接线 | R:code:permission-core/src/commonMain/kotlin/io/github/gycrosskit/permission/PermissionPlatform.kt,code:docs/功能与平台差异.md | A:- | S:2.0.2 HAR单独安装且最低API20；能力key、申请时机和说明由宿主负责
 build.gradle.kts[FV6T]: F:应用版本目录插件并统一Maven组、候选版本和Apache许可 | R:code:gradle/libs.versions.toml | A:GROUP,VERSION | S:默认2.0.1为源码候选，环境变量可覆盖
 gradle.properties[FV3T]: F:配置Gradle堆、UTF8、AndroidX及非传递R类 | R:- | A:- | S:-
 gradlew[XV3M]: F:在Unix解析Java与wrapper路径并透传Gradle参数 | R:code:gradle/wrapper/gradle-wrapper.properties | A:命令行参数 | S:-
@@ -20,11 +20,11 @@ settings.gradle.kts[FV7T]: F:统一插件与依赖仓库规则并包含core及Ku
 ===/Users/guoyang/.codex/worktrees/aoci-permission/permission/docs/===
 0.1.4远程发布验收.md[SV3T]: F:保留0.1.4发布与iOS权限取消Main清理的历史验收证据 | R:- | A:- | S:历史编译不代算设备授权验收
 0.1.5发布验收.md[SV3M]: F:保存0.1.5精确源码、归档与Maven/HAR远程发布消费证据 | R:- | A:- | S:当时OHPM审核中且Registry精确安装NOTFOUND
-功能与平台差异.md[SI7L]: F:集中定义权限状态、三端系统差异、可扩展key和实际验证范围 | R:code:permission-core/src/commonMain/kotlin/io/github/gycrosskit/permission/PermissionPlatform.kt | A:- | S:LIMITED可用，RESTRICTED不等于永久拒绝；不同平台API与设备验收按各自证据判断
+功能与平台差异.md[SI7S]: F:定义权限状态、扩展key、三端行为和验证边界 | R:code:permission-core/src/commonMain/kotlin/io/github/gycrosskit/permission/PermissionPlatform.kt | A:- | S:LIMITED可用，RESTRICTED不引导普通设置恢复；权限真实设备验收独立于HAR基线
 发布验收-0.1.3.md[SV3S]: F:保留0.1.3不可变Maven来源、metadata及公开消费验收 | R:- | A:- | S:HAR沿用0.1.2，其历史结果不证明本轮设备行为
 完整源码审查.md[SQ4M]: F:列出历史权限运行源码和桥接审查清单、合同与验证缺口 | R:- | A:- | S:启动受理后才记录Android申请历史
-开发与验证.md[SQ6M]: F:提供权限定向回归、平台构建、原生SDK Module与消费检查入口 | R:- | A:- | S:日常compile仅构建生产目标，行为测试和消费按需独立执行
-接入指南.md[SI7M]: F:说明权限依赖、系统声明、宿主owner、扩展能力和版本迁移接线 | R:- | A:- | S:能力key不是跨平台Manifest串；Maven2.0枚举和handler构造ABI需要同步重建消费者
+开发与验证.md[SQ6T]: F:给出权限定向回归、平台构建、原生SDK和消费验证入口 | R:code:scripts/build.sh | A:- | S:API20 HAR与Maven及Pod分版，日常compile仅构建生产目标
+接入指南.md[SI7M]: F:说明权限依赖、系统声明、宿主owner、扩展能力和升级接线 | R:code:README.md,code:docs/功能与平台差异.md | A:- | S:能力key是业务注册键；Maven2.0枚举与handler构造ABI变化要求重建消费者；HAR最低API20
 
 ===/Users/guoyang/.codex/worktrees/aoci-permission/permission/gradle/===
 libs.versions.toml[FV6T]: F:集中固定厂商Kotlin、Kuikly、协程、AndroidX和构建插件版本 | R:code:build.gradle.kts | A:libs版本目录 | S:-
@@ -43,7 +43,7 @@ GycPermissionModule.swift[II8T]: F:在Main创建每Renderer权限handler并将�
 app.json5[FV3T]: F:声明HAR工程应用标识和历史应用版本 | R:- | A:- | S:应用包名字段仍为toast，不用作HAR权限服务名
 
 ===/Users/guoyang/.codex/worktrees/aoci-permission/permission/ohos/===
-build-profile.json5[FV5T]: F:绑定PermissionNative HAR模块和HarmonyOS API22产品目标 | R:code:ohos/permission-native/build-profile.json5 | A:default产品 | S:target与compatible均6.0.2(22)
+build-profile.json5[FV5T]: F:注册PermissionNative HAR并声明HarmonyOS产品SDK配置 | R:code:ohos/permission-native/build-profile.json5 | A:default产品 | S:目标6.0.2(22)，兼容6.0.0(20)
 hvigorfile.ts[FV3T]: F:注册根工程Hvigor appTasks | R:- | A:- | S:-
 oh-package.json5[FV3T]: F:声明Hvigor26根工程依赖容器 | R:- | A:- | S:-
 
@@ -51,13 +51,13 @@ oh-package.json5[FV3T]: F:声明Hvigor26根工程依赖容器 | R:- | A:- | S:-
 hvigor-config.json5[FV3T]: F:固定Hvigor26模型及默认运行配置 | R:- | A:- | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-permission/permission/ohos/permission-native/===
-CHANGELOG.md[SV3T]: F:按HAR版本记录能力扩展、取消屏障和发布候选边界 | R:- | A:- | S:2.0.1渠道对齐保持API实现，旧Tag字节保留
+CHANGELOG.md[SV3T]: F:记录各HAR版本的权限状态、回执屏障和最低兼容版本演进 | R:code:ohos/permission-native/README.md | A:- | S:-
 Index.ets[LI6T]: F:导出HAR权限服务、状态与handler公开类型及Kuikly receiver | R:code:ohos/permission-native/src/main/ets/GycPermissionService.ets,code:ohos/permission-native/src/main/ets/GycPermissionModule.ets | A:GycPermissionService,GycPermission,GycPermissionStatus,GycPermissionHandler,GycPermissionModule | S:-
 LICENSE[SS2M]: F:携带HAR分发所需Apache2许可文本 | R:- | A:- | S:-
-README.md[SI6T]: F:说明HAR精确安装、状态、UIAbility上下文与宿主能力扩展接线 | R:code:ohos/permission-native/src/main/ets/GycPermissionService.ets | A:@gycrosskit/permission-native | S:Maven不自动携带HAR；不能覆盖内置能力key，设置导航归宿主
+README.md[SI6T]: F:说明权限HAR精确安装、UIAbility上下文和能力扩展接线 | R:code:ohos/permission-native/src/main/ets/GycPermissionService.ets | A:@gycrosskit/permission-native | S:2.0.2最低API20；禁止覆盖内置能力key，设置导航由宿主管理
 build-profile.json5[FV4T]: F:配置PermissionNative为Stage模式HarmonyOS目标 | R:- | A:default目标 | S:-
 hvigorfile.ts[FV3T]: F:注册HAR模块Hvigor harTasks | R:- | A:- | S:-
-oh-package.json5[FV6T]: F:声明权限HAR包版本、入口、许可与Renderer精确依赖 | R:code:ohos/permission-native/Index.ets | A:@gycrosskit/permission-native@2.0.1 | S:精确依赖Renderer2.29.1，宿主统一实际版本
+oh-package.json5[FV6T]: F:声明权限HAR版本、入口、许可与构建依赖 | R:code:ohos/permission-native/Index.ets | A:@gycrosskit/permission-native@2.0.2 | S:Renderer构建版本固定2.29.1，宿主负责选定一致的实际版本
 
 ===/Users/guoyang/.codex/worktrees/aoci-permission/permission/ohos/permission-native/src/main/ets/===
 GycPermissionModule.ets[II8T]: F:按页面桥接内置或扩展权限三方法并取消排队项与抑制销毁回执 | R:code:ohos/permission-native/src/main/ets/GycPermissionService.ets | A:GycPermissionModule.call,onDestroy | S:cancelQueued只撤销请求active，已打开弹窗仍由服务等真实回执；每Renderer独占receiver，可注入宿主同一套能力注册

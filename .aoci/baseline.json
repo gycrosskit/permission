@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T08:54:11Z",
-  "updated_at": "2026-11-19T09:07:33Z",
+  "updated_at": "2026-12-08T02:38:22Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -41,15 +41,15 @@
     },
     "README.md": {
       "role": "index",
-      "sha256": "c99b5e1d28f11505d2110d71af452d175f27a1ac3d9f84494ba4991484af3fe2",
-      "size": 10429,
-      "normalized_sha256": "c99b5e1d28f11505d2110d71af452d175f27a1ac3d9f84494ba4991484af3fe2"
+      "sha256": "1da5083751e31ae0fec620ffb733a31f0b770b8f2cb85731f4e8580ac67160d1",
+      "size": 10413,
+      "normalized_sha256": "1da5083751e31ae0fec620ffb733a31f0b770b8f2cb85731f4e8580ac67160d1"
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "ce71db66e5ae86f1e2568d91f26bc47991c76ba25188362249018d06abe8725d",
-      "size": 27418,
-      "normalized_sha256": "ce71db66e5ae86f1e2568d91f26bc47991c76ba25188362249018d06abe8725d"
+      "sha256": "d7fbe79169142fe7b46db86b9337c010bb8fcae16ca1dd835913c244001c15e4",
+      "size": 27397,
+      "normalized_sha256": "d7fbe79169142fe7b46db86b9337c010bb8fcae16ca1dd835913c244001c15e4"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -83,9 +83,9 @@
     },
     "docs/功能与平台差异.md": {
       "role": "index",
-      "sha256": "620418b19ccb2017010d7706542171b25ab4a66ca7c85748a2919be45618a617",
-      "size": 13808,
-      "normalized_sha256": "620418b19ccb2017010d7706542171b25ab4a66ca7c85748a2919be45618a617"
+      "sha256": "6ef1f527c7ed8476d017b43f20bbe63fc0c149e76349d49ab045d1846a553b3b",
+      "size": 13859,
+      "normalized_sha256": "6ef1f527c7ed8476d017b43f20bbe63fc0c149e76349d49ab045d1846a553b3b"
     },
     "docs/发布验收-0.1.3.md": {
       "role": "index",
@@ -101,15 +101,15 @@
     },
     "docs/开发与验证.md": {
       "role": "index",
-      "sha256": "934ca5c031dda036afccef78da719f378473e4bced89b24541e2d81d00e0bf33",
-      "size": 9147,
-      "normalized_sha256": "934ca5c031dda036afccef78da719f378473e4bced89b24541e2d81d00e0bf33"
+      "sha256": "b6c69a2298c7c7fec7aa168d0b87a11b95a89f66ae00475ac3ffec7aa3f27506",
+      "size": 9158,
+      "normalized_sha256": "b6c69a2298c7c7fec7aa168d0b87a11b95a89f66ae00475ac3ffec7aa3f27506"
     },
     "docs/接入指南.md": {
       "role": "index",
-      "sha256": "ff562c0d944905b0b351d9954f6223b7fb465af184d8d3127a3acce1df75fe18",
-      "size": 19040,
-      "normalized_sha256": "ff562c0d944905b0b351d9954f6223b7fb465af184d8d3127a3acce1df75fe18"
+      "sha256": "273b0105140be38679ed10e64391d3ee14bf559070280457bb63b273cfdf21f5",
+      "size": 18996,
+      "normalized_sha256": "273b0105140be38679ed10e64391d3ee14bf559070280457bb63b273cfdf21f5"
     },
     "gradle.properties": {
       "role": "index",
@@ -184,9 +184,9 @@
     },
     "ohos/build-profile.json5": {
       "role": "index",
-      "sha256": "9db0e6d163a6a0e756fc4653c56514ee40413f22f4d5a8bc5cf362957f674cc6",
+      "sha256": "3c4d0fa0ca1118096d298c6e590fb512be61c3bf911b870e064091c7b167abe2",
       "size": 346,
-      "normalized_sha256": "9db0e6d163a6a0e756fc4653c56514ee40413f22f4d5a8bc5cf362957f674cc6"
+      "normalized_sha256": "3c4d0fa0ca1118096d298c6e590fb512be61c3bf911b870e064091c7b167abe2"
     },
     "ohos/hvigor/hvigor-config.json5": {
       "role": "index",
@@ -208,9 +208,9 @@
     },
     "ohos/permission-native/CHANGELOG.md": {
       "role": "index",
-      "sha256": "8b55acad028593b0a3ffb836b60587dd79507b8a0a11b637f1bfcc37fcf1a9d3",
-      "size": 2196,
-      "normalized_sha256": "8b55acad028593b0a3ffb836b60587dd79507b8a0a11b637f1bfcc37fcf1a9d3"
+      "sha256": "8d5a7edf9bf967573033f4eb078720ea4539aa45ca9a7fd63ca9731b070183c1",
+      "size": 2371,
+      "normalized_sha256": "8d5a7edf9bf967573033f4eb078720ea4539aa45ca9a7fd63ca9731b070183c1"
     },
     "ohos/permission-native/Index.ets": {
       "role": "index",
@@ -226,9 +226,9 @@
     },
     "ohos/permission-native/README.md": {
       "role": "index",
-      "sha256": "8e860e0efd1e2a48c9094208a4f8643a40c4040a9a84fbe1f5158e12a1925955",
-      "size": 1718,
-      "normalized_sha256": "8e860e0efd1e2a48c9094208a4f8643a40c4040a9a84fbe1f5158e12a1925955"
+      "sha256": "29f6a3580e79c61de827ab155076c1c49395b8c2e2c4160b1fe276a0ac940325",
+      "size": 1711,
+      "normalized_sha256": "29f6a3580e79c61de827ab155076c1c49395b8c2e2c4160b1fe276a0ac940325"
     },
     "ohos/permission-native/build-profile.json5": {
       "role": "index",
@@ -244,9 +244,9 @@
     },
     "ohos/permission-native/oh-package.json5": {
       "role": "index",
-      "sha256": "73548b28c5ab23a9c1f9a0a51e0e29fc5b8700e1301c800f8b72d468935045be",
+      "sha256": "71fd0438272ccee69e5e77ea163d5c6b72131ca554aa4a407ebbe14f5aa4e731",
       "size": 406,
-      "normalized_sha256": "73548b28c5ab23a9c1f9a0a51e0e29fc5b8700e1301c800f8b72d468935045be"
+      "normalized_sha256": "71fd0438272ccee69e5e77ea163d5c6b72131ca554aa4a407ebbe14f5aa4e731"
     },
     "ohos/permission-native/src/main/ets/GycPermissionModule.ets": {
       "role": "index",

@@ -1,15 +1,15 @@
 # @gycrosskit/permission-native
 
-> iOS Git Pod `1.0.1`（`native-1.0.1`），私有 OHPM `2.0.1`，Maven `2.0.0`。发布与精确消费状态见对应发布回执。
+> iOS Git Pod `1.0.1`（`native-1.0.1`），私有 OHPM 候选 `2.0.2`，Maven `2.0.0`。发布与精确消费状态见对应发布回执。
 
 鸿蒙包通过私有 OHPM 发布，使用前核对精确版本 Jenkins 回执与 Registry 安装结果。
 
-相机、麦克风和前台定位权限状态与申请。当前 HAR target/compatible SDK 为 HarmonyOS API 22。
+相机、麦克风和前台定位权限状态与申请。HAR 目标 API 22，最低兼容 API 20。
 
 已公开导出 GycPermission / GycPermissionStatus / GycPermissionHandler；既有渠道历史状态见根 README。Android 运行时权限执行器属于 Maven permission-core，不在本 HAR。
 
 ```sh
-ohpm install @gycrosskit/permission-native@2.0.1
+ohpm install @gycrosskit/permission-native@2.0.2
 ```
 
 ```typescript
