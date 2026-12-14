@@ -3,7 +3,7 @@
 ===/Users/guoyang/.codex/worktrees/aoci-permission/permission/===
 .gitattributes[FV4T]: F:统一文本LF检出以保持AOCI原始字节摘要跨平台一致 | R:- | A:- | S:二进制保持原字节
 .gitignore[FV4T]: F:排除Gradle、Native、OHOS缓存及本机与CI下发配置 | R:- | A:- | S:-
-AGENTS.md[SQ7L]: F:约束权限状态、Main owner清理和取消屏障，并定义AOCI读取维护合同 | R:code:permission-core/src/androidMain/kotlin/io/github/gycrosskit/permission/AndroidPermissionPlatform.kt | A:- | S:LIMITED可用而RESTRICTED不能引导普通设置恢复；旧Activity回调不得交付新请求，取消不提前放行系统弹窗
+AGENTS.md[SQ7T]: F:限定权限组件自动评审与专项审查范围，核对状态映射、Main 清理和索引维护 | R:code:permission-core/src/androidMain/kotlin/io/github/gycrosskit/permission/AndroidPermissionPlatform.kt | A:- | S:LIMITED 仍可用，RESTRICTED 不能引导普通设置恢复。取消不能提前放行系统申请，旧 Activity 回调不得交付新请求
 CHANGELOG.md[SV4T]: F:按版本记录权限扩展key、状态和ABI迁移与渠道候选边界 | R:- | A:- | S:Maven2.0增加枚举与handler ABI迁移，宿主须重建Shared framework
 GycPermissionKuikly.podspec[FV6T]: F:定义iOS权限receiver Pod源码、不可变native Tag和Renderer允许范围 | R:code:iosApp/Sources/GycPermissionKuikly/GycPermissionModule.swift | A:GycPermissionKuikly/Kuikly | S:最低iOS14；Renderer范围不保证所有未来2.x ABI
 LICENSE[SS2M]: F:规定Apache2许可、分发条件与免责条款 | R:- | A:- | S:-
