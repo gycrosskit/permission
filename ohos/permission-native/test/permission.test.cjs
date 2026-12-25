@@ -26,6 +26,7 @@ test('权限状态、粗略定位和系统申请', async () => {
   vm.runInNewContext(compiled, {
     exports,
     require: name => {
+      if (name === '@kit.BasicServicesKit') return { deviceInfo: { sdkApiVersion: 20 } };
       assert.equal(name, '@kit.AbilityKit');
       return { abilityAccessCtrl: { createAtManager: () => access, PermissionStatus: status } };
     }
@@ -62,7 +63,7 @@ test('权限桥校验输入并在销毁后抑制迟到授权回执', async () =>
   const serviceExports = {};
   vm.runInNewContext(compiled, {
     exports: serviceExports,
-    require: () => ({ abilityAccessCtrl: {
+    require: () => ({ deviceInfo: { sdkApiVersion: 22 }, abilityAccessCtrl: {
       PermissionStatus: { GRANTED: 0, NOT_DETERMINED: 1 },
       createAtManager: () => ({
         getSelfPermissionStatus: () => 1,
@@ -115,7 +116,7 @@ test('权限桥校验输入并在销毁后抑制迟到授权回执', async () =>
 test('不同页面申请等真实系统回执；销毁队列项不弹框，失败不阻塞后继', async () => {
   const calls = [];
   const exports = {};
-  vm.runInNewContext(compiled, { exports, require: () => ({ abilityAccessCtrl: {
+  vm.runInNewContext(compiled, { exports, require: () => ({ deviceInfo: { sdkApiVersion: 22 }, abilityAccessCtrl: {
     PermissionStatus: { GRANTED: 0, NOT_DETERMINED: 1 },
     createAtManager: () => ({
       getSelfPermissionStatus: () => 1,
@@ -149,7 +150,7 @@ test('不同页面申请等真实系统回执；销毁队列项不弹框，失�
 
 test('本地取消只撤销排队申请，不释放已显示系统弹窗的屏障', async () => {
   const calls = [], serviceExports = {}, bridgeExports = {};
-  vm.runInNewContext(compiled, { exports: serviceExports, require: () => ({ abilityAccessCtrl: {
+  vm.runInNewContext(compiled, { exports: serviceExports, require: () => ({ deviceInfo: { sdkApiVersion: 22 }, abilityAccessCtrl: {
     PermissionStatus: { GRANTED: 0, NOT_DETERMINED: 1 },
     createAtManager: () => ({ getSelfPermissionStatus: () => 1,
       requestPermissionsFromUser: (_, names) => new Promise(resolve => calls.push({ names: Array.from(names), resolve })) })
@@ -182,7 +183,7 @@ test('本地取消只撤销排队申请，不释放已显示系统弹窗的屏�
 
 test('宿主扩展从注册表透传到每页桥；未知能力明确unsupported且不覆盖内置', async () => {
   const serviceExports = {}, bridgeExports = {}, calls = [];
-  vm.runInNewContext(compiled, { exports: serviceExports, require: () => ({ abilityAccessCtrl: {
+  vm.runInNewContext(compiled, { exports: serviceExports, require: () => ({ deviceInfo: { sdkApiVersion: 22 }, abilityAccessCtrl: {
     PermissionStatus: { GRANTED: 0, NOT_DETERMINED: 1 },
     createAtManager: () => ({ getSelfPermissionStatus: () => 0,
       requestPermissionsFromUser: () => { throw new Error('unexpected builtin prompt'); } })
@@ -220,4 +221,76 @@ test('宿主扩展从注册表透传到每页桥；未知能力明确unsupported
     assert.equal(await invoke(method, 'ohos.permission.READ_IMAGEVIDEO'), 'UNSUPPORTED');
   }
   bridge.onDestroy();
+});
+
+function legacyService(granted, requestPermissionsFromUser) {
+  const exports = {};
+  const access = {
+    requestPermissionsFromUser,
+    checkAccessTokenSync(token, name) {
+      assert.equal(token, 234);
+      return granted.has(name) ? 0 : -1;
+    }
+  };
+  vm.runInNewContext(compiled, { exports, require: name => {
+    if (name === '@kit.BasicServicesKit') return { deviceInfo: { sdkApiVersion: 14 } };
+    assert.equal(name, '@kit.AbilityKit');
+    return {
+      bundleManager: {
+        BundleFlag: { GET_BUNDLE_INFO_WITH_APPLICATION: 1 },
+        getBundleInfoForSelfSync(flag) {
+          assert.equal(flag, 1);
+          return { appInfo: { accessTokenId: 234 } };
+        }
+      },
+      abilityAccessCtrl: { createAtManager: () => access, GrantStatus: { PERMISSION_GRANTED: 0 } }
+    };
+  }});
+  return exports.GycPermissionService;
+}
+
+test('API 14 多页等待真实回执，设置恢复后移除拒绝记录，未弹窗的系统拒绝也可恢复', async () => {
+  const granted = new Set(), calls = [];
+  const Service = legacyService(granted, (_, names) => new Promise(resolve => calls.push({ names, resolve })));
+  const first = new Service(), second = new Service();
+  assert.equal(first.getStatus('CAMERA'), 'NOT_DETERMINED');
+  const one = first.request({}, 'CAMERA');
+  const inactive = second.request({}, 'MICROPHONE', () => false);
+  const two = second.request({}, 'CAMERA');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls.length, 1);
+  calls[0].resolve({ permissions: calls[0].names, authResults: [-1], dialogShownResults: [true] });
+  assert.equal(await one, 'DENIED');
+  assert.equal(await inactive, 'NOT_DETERMINED');
+  assert.equal(await two, 'DENIED');
+  assert.equal(calls.length, 1);
+  granted.add('ohos.permission.CAMERA');
+  assert.equal(first.resumeAfterSettings('CAMERA'), 'GRANTED');
+  granted.clear();
+  assert.equal(second.getStatus('CAMERA'), 'NOT_DETERMINED');
+  const retry = second.request({}, 'CAMERA');
+  await new Promise(resolve => setImmediate(resolve));
+  calls[1].resolve({ permissions: calls[1].names, authResults: [-1], dialogShownResults: [false] });
+  assert.equal(await retry, 'DENIED');
+});
+
+test('API 14 无效回执不污染重试，粗略授权可用，设置返回重查精确授权', async () => {
+  const granted = new Set();
+  let calls = 0;
+  const Service = legacyService(granted, async (_, names) => {
+    if (++calls === 1) return { permissions: names, authResults: [2, 2] };
+    assert.deepEqual(Array.from(names), ['ohos.permission.APPROXIMATELY_LOCATION', 'ohos.permission.LOCATION']);
+    granted.add(names[0]);
+    return { permissions: [names[1], names[0]], authResults: [-1, 0] };
+  });
+  const service = new Service(), location = 'LOCATION_WHEN_IN_USE';
+  await assert.rejects(service.request({}, location), /Invalid permission request result/);
+  assert.equal(service.getStatus(location), 'NOT_DETERMINED');
+  assert.equal(await service.request({}, location), 'LIMITED');
+  assert.equal(await service.request({}, location), 'LIMITED');
+  assert.equal(calls, 2);
+  granted.add('ohos.permission.LOCATION');
+  assert.equal(service.resumeAfterSettings(location), 'GRANTED');
+  granted.clear();
+  assert.equal(service.getStatus(location), 'NOT_DETERMINED');
 });

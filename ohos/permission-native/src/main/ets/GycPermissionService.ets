@@ -1,4 +1,5 @@
-import { abilityAccessCtrl, common, Permissions } from '@kit.AbilityKit';
+import { abilityAccessCtrl, bundleManager, common, Permissions } from '@kit.AbilityKit';
+import { deviceInfo } from '@kit.BasicServicesKit';
 
 /** 宿主须在 module.json5 声明的相机、录音或前台定位能力。 */
 export type GycPermission = 'CAMERA' | 'MICROPHONE' | 'LOCATION_WHEN_IN_USE';
@@ -27,6 +28,7 @@ export class GycPermissionService {
       this.handlers.set(key, handler);
     });
   }
+  private static readonly legacyDenials: Set<Permissions> = new Set();
   // 取消页面等待无法关闭系统授权框；不同 Page 也须等真实回执后再发起下一次申请。
   private static pending: Promise<void> = Promise.resolve();
 
@@ -36,17 +38,29 @@ export class GycPermissionService {
       return this.handlers.get(permission)?.getStatus() ?? 'UNSUPPORTED';
     }
     const names = this.names(permission);
-    const status = this.access.getSelfPermissionStatus(names[0]);
-    switch (status) {
-      case abilityAccessCtrl.PermissionStatus.GRANTED:
-        return names.length === 2 &&
-          this.access.getSelfPermissionStatus(names[1]) !== abilityAccessCtrl.PermissionStatus.GRANTED
-          ? 'LIMITED' : 'GRANTED';
-      case abilityAccessCtrl.PermissionStatus.NOT_DETERMINED: return 'NOT_DETERMINED';
-      case abilityAccessCtrl.PermissionStatus.DENIED: return 'DENIED';
-      case abilityAccessCtrl.PermissionStatus.RESTRICTED: return 'RESTRICTED';
-      default: throw new Error('Unsupported permission status');
+    if (deviceInfo.sdkApiVersion >= 20) {
+      const status = this.access.getSelfPermissionStatus(names[0]);
+      switch (status) {
+        case abilityAccessCtrl.PermissionStatus.GRANTED:
+          return names.length === 2 &&
+            this.access.getSelfPermissionStatus(names[1]) !== abilityAccessCtrl.PermissionStatus.GRANTED
+            ? 'LIMITED' : 'GRANTED';
+        case abilityAccessCtrl.PermissionStatus.NOT_DETERMINED: return 'NOT_DETERMINED';
+        case abilityAccessCtrl.PermissionStatus.DENIED: return 'DENIED';
+        case abilityAccessCtrl.PermissionStatus.RESTRICTED: return 'RESTRICTED';
+        default: throw new Error('Unsupported permission status');
+      }
     }
+    const info = bundleManager.getBundleInfoForSelfSync(bundleManager.BundleFlag.GET_BUNDLE_INFO_WITH_APPLICATION);
+    const token = info.appInfo.accessTokenId;
+    if (this.access.checkAccessTokenSync(token, names[0]) !== abilityAccessCtrl.GrantStatus.PERMISSION_GRANTED) {
+      // 旧版仅能确认未授权；只有收到明确拒绝回执才允许宿主提示检查设置。
+      return GycPermissionService.legacyDenials.has(names[0]) ? 'DENIED' : 'NOT_DETERMINED';
+    }
+    GycPermissionService.legacyDenials.delete(names[0]);
+    return names.length === 2 &&
+      this.access.checkAccessTokenSync(token, names[1]) !== abilityAccessCtrl.GrantStatus.PERMISSION_GRANTED
+      ? 'LIMITED' : 'GRANTED';
   }
 
   /**
@@ -62,7 +76,14 @@ export class GycPermissionService {
       if (handler) return isActive() ? handler.request(context) : handler.getStatus();
       const current = this.getStatus(permission);
       if (current !== 'NOT_DETERMINED' || !isActive()) return current;
-      await this.access.requestPermissionsFromUser(context, this.names(permission));
+      const names = this.names(permission);
+      const result = await this.access.requestPermissionsFromUser(context, names);
+      if (deviceInfo.sdkApiVersion < 20) {
+        const index = result.permissions.indexOf(names[0]);
+        const outcome = result.authResults[index];
+        if (index < 0 || (outcome !== 0 && outcome !== -1)) throw new Error('Invalid permission request result');
+        if (outcome === -1) GycPermissionService.legacyDenials.add(names[0]);
+      }
       return this.getStatus(permission);
     });
     GycPermissionService.pending = operation.then(() => {}, () => {});
